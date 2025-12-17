@@ -1,11 +1,12 @@
-import React, { useState, useRef } from 'react';
-import { View, Text, StyleSheet, Button, TouchableOpacity, Alert } from 'react-native';
+import React, { useState, useRef, Activity } from 'react';
+import { View, Text, StyleSheet, Button, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { analyzeImage } from '../services/azureVision';
 
 export default function ScanScreen({ navigation }) {
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef(null);
-  const [scanned, setScanned] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   if (!permission) {
     return <View />;  //Camera is still loading
@@ -21,18 +22,27 @@ export default function ScanScreen({ navigation }) {
   }
 
   const takePicture = async () => {
-    if (cameraRef.current) {
+    if (cameraRef.current && !loading) {
       try {
+        setLoading(true);
+
         const photo = await cameraRef.current.takePictureAsync({
           quality: 0.5,
-          base64: true,
+          skipProcessing: true,
         });
 
-        Alert.alert("Photo Taken!!", "We have the image data.");
-        console.log("Photo captured");
+        console.log("Phtoto URI:", photo.uri);
+
+        const azureResult = await analyzeImage(photo.uri);
+
+        console.log("Azure Response:", JSON.stringify(azureResult, null, 2));
+
+        Alert.alert("Success!!", "Check console.");
       } catch (error) {
-        console.error("Camera error:", error);
-        Alert.alert("Error", "Failed to take picture.");
+        console.error("Camera/Azure error:", error);
+        Alert.alert("Error", error.message || "An error occurred while processing the image.");
+      } finally {
+        setLoading(false);
       }
     }
   };
@@ -45,9 +55,13 @@ export default function ScanScreen({ navigation }) {
         ref={cameraRef}
       >
         <View style={styles.buttonContainer}>
-          <TouchableOpacity style={styles.captureButton} onPress={takePicture}>
-            <Text style={styles.text}>SNAP</Text>
-          </TouchableOpacity>
+          {loading ? (
+            <ActivityIndicator size="large" color="#fff" />
+          ) : (
+            <TouchableOpacity style={styles.captureButton} onPress={takePicture}>
+              <Text style={styles.text}>SNAP</Text>
+            </TouchableOpacity>
+          )}
         </View>
       </CameraView>
     </View>
