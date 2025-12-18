@@ -1,4 +1,4 @@
-import { parse, add, format, isValid } from 'date-fns';
+import { parse, add, format, isValid, isAfter, isFuture } from 'date-fns';
 
 const parseDateString = (dateStr) => {
   const cleanStr = dateStr.replace(/[-.,]/g, '/').replace(/\s+/g, '/').toUpperCase();
@@ -70,35 +70,17 @@ export const findDateInText = (azureResult) => {
   'ig'
 );
 
-
-  const durationPattern = /\b(\d+)\s*(MONTH|YEAR|YR|DAY)/i;
-
   const expKeywords = ['EXPIRY DATE', 'EXP', 'BB', 'BEST BEFORE', 'USE BY', 'E/D', 'END', 'SHELF LIFE'];
   const mfgKeywords = ['MFG', 'MFD', 'PROD', 'PKD', 'MANUFACTURE', 'MANUFACTURE DATE'];
 
-  let manufactureDate = null;
+  let foundDates = [];
   let durationFound = null;
 
   for (let i = 0; i < allLines.length; i++) {
     const line = allLines[i];
     const previousLine = i > 0 ? allLines[i - 1] : "";
-    const allMatchesInLine = [...line.matchAll(datePatterns)];
-    
-    for (const match of allMatchesInLine) {
-      const foundDateObj = parseDateString(match[0]);
-      if (foundDateObj) {
-        if (expKeywords.some(k => line.includes(k) || previousLine.includes(k))) {
-          console.log("Found Explicit Expiry:", format(foundDateObj, 'dd/MM/yyyy'));
-          return format(foundDateObj, 'dd/MM/yyyy');
-        }
 
-        if (mfgKeywords.some(k => line.includes(k) || previousLine.includes(k))) {
-          manufactureDate = foundDateObj;
-        }
-      }
-    }
-
-    const durationMatch = line.match(durationPattern);
+    const durationMatch = line.match(/\b(\d+)\s*(MONTH|YEAR|YR|DAY)/i);
     if (durationMatch) {
       if (line.includes("BEFORE") || line.includes("LIFE") || line.includes("FROM")) {
         durationFound = {
@@ -107,33 +89,60 @@ export const findDateInText = (azureResult) => {
         };
       }
     }
-  }
 
-  if (manufactureDate && durationFound) {
-    console.log("Calculating Expiry from MFG Date and Duration:", format(manufactureDate, 'dd/MM/yyyy'), durationFound);
-    const calculateExpiry = add(manufactureDate, {
-      months: durationFound.unit === 'months' ? durationFound.value : 0,
-      years: durationFound.unit === 'years' ? durationFound.value : 0,
-      days: durationFound.unit === 'days' ? durationFound.value : 0,
-    });
-    
-    return format(calculateExpiry, 'dd/MM/yyyy');
-  }
+    const matches = [...line.matchAll(datePatterns)];
+    for (const match of matches) {
+      const foundDateObj = parseDateString(match[0]);
+      if (foundDateObj) {
+        let type = 'unknown'
+        if (expKeywords.some(k => line.includes(k) || previousLine.includes(k))) {
+          type = 'exp';
+        } else if (mfgKeywords.some(k => line.includes(k) || previousLine.includes(k))) {
+          type = 'mfg';
+        }
 
-  if (manufactureDate) {
-    return "MFG: " + format(manufactureDate, 'dd/MM/yyyy');
-  }
-
-
-  for (const line of allLines) {
-    const dateMatch = line.match(datePatterns);
-    if (dateMatch) {
-      const fallbackDate = parseDateString(dateMatch[0]);
-      if (fallbackDate) {
-        console.log("Fallback Date Found:", format(fallbackDate, 'dd/MM/yyyy'));
-        return format(fallbackDate, 'dd/MM/yyyy');
+        foundDates.push({ date: foundDateObj, type: type, originalString: match[0] });
       }
     }
   }
+
+  console.log("Found Dates:", foundDates);
+
+  const explicitExpiry = foundDates.find(d => d.type === 'exp' && (isFuture(d.date) || isAfter(d.date, new Date())));
+  if (explicitExpiry) {
+    console.log("Explicit Expiry Date Found:", format(explicitExpiry.date, 'dd/MM/yyyy'));
+    return format(explicitExpiry.date, 'dd/MM/yyyy');
+  }
+  
+  if (foundDates.length >= 2) {
+    foundDates.sort((a, b) => a.date - b.date);
+    const mfgDate = foundDates[0];
+    const expDate = foundDates[foundDates.length - 1];
+
+    return format(expDate.date, 'dd/MM/yyyy');
+  }
+
+  if (foundDates.length === 1) {
+    const candidate = foundDates[0];
+
+    if (isFuture(candidate.date)) {
+      console.log("Single future date found.");
+      return format(candidate.date, 'dd/MM/yyyy');
+    }
+
+    if (!isFuture(candidate.date) && durationFound) {
+      console.log("Calculating expiry from manufacturing date and duration.");
+      const calculatedExp = add(candidate.date, {
+        years: durationFound.unit === 'years' ? durationFound.value : 0,
+        months: durationFound.unit === 'months' ? durationFound.value : 0,
+        days: durationFound.unit === 'days' ? durationFound.value : 0,
+      });
+
+      return format(calculatedExp, 'dd/MM/yyyy');
+    }
+
+    return "MFG: " + format(candidate.date, 'dd/MM/yyyy');
+  }
+  
   return null;
 };
