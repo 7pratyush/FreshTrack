@@ -1,7 +1,8 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, Button, StyleSheet, FlatList } from 'react-native';
+import { View, Text, Button, StyleSheet, FlatList, TouchableOpacity, Image, Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { getPantryItems, clearPantry } from '../utils/storage';
+import { getPantryItems, saveItemToPantry } from '../utils/storage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function HomeScreen({ navigation }) {
   const [items, setItems] = useState([]);
@@ -18,22 +19,47 @@ export default function HomeScreen({ navigation }) {
     setItems(data);
   };
 
-  const handleClear = async () => {
-    await clearPantry();
-    loadItems();
+  const deleteItem = async (id) => {
+    Alert.alert(
+      "Delete Item",
+      "Are you sure you want to delete this item?",
+      [
+        { text: "Cancel", style: "cancel" },
+        { 
+          text: "Yes, Delete",
+          style: "destructive",
+          onPress: async () => {
+            const newStats = items.filter(item => item.id !== id);
+            setItems(newStats);
+            await AsyncStorage.setItem('@freshtrack_inventory', JSON.stringify(newStats));
+          }
+        }
+      ]
+    );
   };
 
   // This defines how each row looks
   const renderItem = ({ item }) => (
     <View style={styles.card}>
-      <View>
-        <Text style={styles.itemName}>{item.name}</Text>
-        <Text style={styles.barcode}>{item.barcode}</Text>
+      {/* 1. PRODUCT IMAGE (If available) */}
+      {/* Generic food icon if there is no image */}
+      <Image 
+        source={item.image ? { uri: item.image } : { uri: 'https://img.icons8.com/color/96/vegetarian-food.png' }} 
+        style={styles.productImage} 
+      />
+
+      {/* 2. TEXT INFO */}
+      <View style={styles.infoContainer}>
+        <Text style={styles.itemName} numberOfLines={1}>{item.name}</Text>
+        <Text style={styles.expiryLabel}>
+          Expires: <Text style={styles.expiryDate}>{item.expiryDate}</Text>
+        </Text>
       </View>
-      <View>
-        <Text style={styles.expiryLabel}>Expires:</Text>
-        <Text style={styles.expiryDate}>{item.expiryDate}</Text>
-      </View>
+
+      {/* 3. DELETE BUTTON */}
+      <TouchableOpacity onPress={() => deleteItem(item.id)} style={styles.deleteBtn}>
+        <Text style={styles.deleteText}>🗑️</Text>
+      </TouchableOpacity>
     </View>
   );
 
@@ -49,8 +75,9 @@ export default function HomeScreen({ navigation }) {
       {/* LIST SECTION */}
       {items.length === 0 ? (
         <View style={styles.emptyState}>
-          <Text style={styles.emptyText}>No items yet.</Text>
-          <Text style={styles.emptyText}>Scan your first item!!</Text>
+          <Text style={styles.emptyIcon}>📦</Text>
+          <Text style={styles.emptyText}>Your inventory is empty.</Text>
+          <Text style={styles.emptyText}>Scan items to track freshness!!</Text>
         </View>
       ) : (
         <FlatList
@@ -63,34 +90,56 @@ export default function HomeScreen({ navigation }) {
 
       {/* BUTTONS */}
       <View style={styles.footer}>
-        <Button title="Scan New Item" onPress={() => navigation.navigate('Scan')} />
-        <Button title="Clear List (Dev)" color="red" onPress={handleClear} />
+        <TouchableOpacity style={styles.scanButton} onPress={() => navigation.navigate('Scan')}>
+          <Text style={styles.scanButtonText}>+ Scan New Item</Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f5f5' },
-  header: { padding: 20, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#eee', marginTop: 40 },
-  title: { fontSize: 28, fontWeight: 'bold' },
-  subtitle: { fontSize: 16, color: '#666' },
+  container: { flex: 1, backgroundColor: '#F2F2F7' },
+  header: { 
+    paddingTop: 60, paddingBottom: 20, paddingHorizontal: 20, 
+    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E5E5EA' 
+  },
+  title: { fontSize: 32, fontWeight: '800', color: '#000' },
+  subtitle: { fontSize: 16, color: '#8E8E93', marginTop: 5 },
+  
   list: { padding: 15 },
   card: { 
     backgroundColor: '#fff', 
     padding: 15, 
-    borderRadius: 10, 
-    marginBottom: 10,
+    borderRadius: 16, 
+    marginBottom: 12,
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 5, elevation: 3
+    shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2
   },
-  itemName: { fontSize: 18, fontWeight: '600' },
-  barcode: { fontSize: 12, color: '#999' },
-  expiryLabel: { fontSize: 12, color: '#666', textAlign: 'right' },
-  expiryDate: { fontSize: 16, fontWeight: 'bold', color: '#d32f2f', textAlign: 'right' },
-  emptyState: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  emptyText: { fontSize: 18, color: '#ccc' },
-  footer: { padding: 20, backgroundColor: '#fff' }
+  
+  productImage: { width: 50, height: 50, borderRadius: 10, marginRight: 15, backgroundColor: '#eee' },
+  
+  infoContainer: { flex: 1 },
+  itemName: { fontSize: 17, fontWeight: '600', color: '#1C1C1E', marginBottom: 4 },
+  expiryLabel: { fontSize: 14, color: '#8E8E93' },
+  expiryDate: { color: '#FF3B30', fontWeight: 'bold' },
+  
+  deleteBtn: { padding: 10, backgroundColor: '#F2F2F7', borderRadius: 20 },
+  deleteText: { fontSize: 18 },
+
+  emptyState: { flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: 50 },
+  emptyIcon: { fontSize: 60, marginBottom: 20 },
+  emptyText: { fontSize: 20, fontWeight: '600', color: '#1C1C1E' },
+  emptySubText: { fontSize: 16, color: '#8E8E93', marginTop: 5 },
+  
+  footer: { padding: 20, backgroundColor: 'transparent' },
+  scanButton: { 
+    backgroundColor: '#007AFF', 
+    padding: 18, 
+    borderRadius: 14, 
+    alignItems: 'center',
+    shadowColor: '#007AFF', shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }
+  },
+  scanButtonText: { color: 'white', fontSize: 18, fontWeight: 'bold' }
 });

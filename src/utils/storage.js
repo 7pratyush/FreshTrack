@@ -34,7 +34,3 @@ export const getPantryItems = async () => {
     return [];
   }
 };
-
-export const clearPantry = async () => {
-  await AsyncStorage.removeItem(STORAGE_KEY);
-};

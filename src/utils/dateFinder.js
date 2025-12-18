@@ -89,7 +89,7 @@ export const findDateInText = (azureResult) => {
       if (foundDateObj) {
         if (expKeywords.some(k => line.includes(k) || previousLine.includes(k))) {
           console.log("Found Explicit Expiry:", format(foundDateObj, 'dd/MM/yyyy'));
-          return "EXP: " + format(foundDateObj, 'dd/MM/yyyy');
+          return format(foundDateObj, 'dd/MM/yyyy');
         }
 
         if (mfgKeywords.some(k => line.includes(k) || previousLine.includes(k))) {
@@ -117,7 +117,7 @@ export const findDateInText = (azureResult) => {
       days: durationFound.unit === 'days' ? durationFound.value : 0,
     });
     
-    return "EXP: " + format(calculateExpiry, 'dd/MM/yyyy');
+    return format(calculateExpiry, 'dd/MM/yyyy');
   }
 
   if (manufactureDate) {

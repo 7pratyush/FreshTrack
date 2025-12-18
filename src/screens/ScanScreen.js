@@ -64,6 +64,7 @@ export default function ScanScreen({ navigation }) {
             id: Date.now().toString(),
             name: productData.name,
             barcode: productData.barcode,
+            image: productData.image || null,
             expiryDate: detectedDate,
             scannedAt: new Date().toISOString(),
           };
