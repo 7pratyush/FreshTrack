@@ -12,8 +12,6 @@
 |:---:|:---:|:---:|
 | <img src="assets/screenshots/home.jpg" width="200" /> | <img src="assets/screenshots/scan.jpg" width="200" /> | <img src="assets/screenshots/manual.jpg" width="200" /> |
 
-*(Note: Replace the placeholders above with your actual screenshots)*
-
 ## 🚀 Key Features
 
 * **Dual-Scan Pipeline:** Seamlessly chains Barcode Scanning (via OpenFoodFacts API) and Expiry Date Scanning (via Azure Vision OCR).
