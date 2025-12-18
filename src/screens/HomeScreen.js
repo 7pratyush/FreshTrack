@@ -44,7 +44,7 @@ export default function HomeScreen({ navigation }) {
       {/* 1. PRODUCT IMAGE (If available) */}
       {/* Generic food icon if there is no image */}
       <Image 
-        source={item.image ? { uri: item.image } : { uri: 'https://img.icons8.com/color/96/vegetarian-food.png' }} 
+        source={item.image ? { uri: item.image } : { uri: 'https://img.icons8.com/color/96/chocolate-bar.png' }} 
         style={styles.productImage} 
       />
 

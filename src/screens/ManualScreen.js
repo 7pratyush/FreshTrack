@@ -8,6 +8,13 @@ export default function ManualScreen({ navigation }) {
   const [date, setDate] = useState(new Date());
   const [showPicker, setShowPicker] = useState(false);
 
+  const formatDate = (rawDate) => {
+    const day = String(rawDate.getDate()).padStart(2, '0');
+    const month = String(rawDate.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+    const year = rawDate.getFullYear();
+    return `${day}/${month}/${year}`;
+  };
+
   const handleSave = async () => {
     if (!name.trim()) {
       Alert.alert("Missing Info", "Please enter a product name.");
@@ -21,8 +28,8 @@ export default function ManualScreen({ navigation }) {
       // Use a fake barcode for manual items so they don't crash the logic
       barcode: "MANUAL-" + Date.now().toString(),
       // Use a generic manual icon
-      image: "https://img.icons8.com/color/96/edit--v1.png",
-      expiryDate: date.toISOString().split('T')[0], // Format: YYYY-MM-DD
+      image: "https://img.icons8.com/color/96/cookie.png",
+      expiryDate: formatDate(date), // Format: DD/MM/YYYY
       scannedAt: new Date().toISOString(),
     };
 
@@ -48,7 +55,7 @@ export default function ManualScreen({ navigation }) {
       <Text style={styles.label}>Product Name</Text>
       <TextInput
         style={styles.input}
-        placeholder="e.g., Leftover Pizza"
+        placeholder="e.g., Pizza"
         value={name}
         onChangeText={setName}
       />
@@ -58,7 +65,7 @@ export default function ManualScreen({ navigation }) {
       {/* Date Picker Button (Android) or Inline Picker (iOS) */}
       {Platform.OS === 'android' && (
         <TouchableOpacity style={styles.dateButton} onPress={() => setShowPicker(true)}>
-          <Text style={styles.dateText}>{date.toISOString().split('T')[0]}</Text>
+          <Text style={styles.dateText}>{formatDate(date)}</Text>
         </TouchableOpacity>
       )}
 
