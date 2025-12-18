@@ -3,6 +3,8 @@ import { View, Text, StyleSheet, Button, TouchableOpacity, Alert, ActivityIndica
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { analyzeImage } from '../services/azureVision';
 import { findDateInText } from '../utils/dateFinder';
+import { getProductFromBarcode } from '../services/productService';
+import { saveItemToPantry } from '../utils/storage';
 
 export default function ScanScreen({ navigation }) {
   const [permission, requestPermission] = useCameraPermissions();
@@ -25,13 +27,16 @@ export default function ScanScreen({ navigation }) {
     );
   }
 
-  const handleBarcodeScanned = ({ type, data }) => {
+  const handleBarcodeScanned = async ({ type, data }) => {
     if (step === 'barcode' && !loading) {
       setLoading(true);
       //Simulate looking up product name.
       console.log(`Barcode scanned: Type=${type}, Data=${data}`);
-      setProductData({ name: 'Sample Product', barcode: data });
-      Alert.alert("Product Found", `Barcode: ${data}\nNow scan the expiry date.`);
+      //Identify product from barcode
+      const info = await getProductFromBarcode(data);  
+
+      setProductData({ name: info.name, barcode: data });
+      Alert.alert("Product Found", `${info.name}\nNow scan the expiry date.`);
       
       setLoading(false);
       setStep('date');
@@ -54,11 +59,28 @@ export default function ScanScreen({ navigation }) {
         const detectedDate = findDateInText(azureResult);
 
         if (detectedDate) {
+          //Create the Item Object
+          const newItem = {
+            id: Date.now().toString(),
+            name: productData.name,
+            barcode: productData.barcode,
+            expiryDate: detectedDate,
+            scannedAt: new Date().toISOString(),
+          };
+          //Save to storage
+          await saveItemToPantry(newItem);
+
           Alert.alert(
-            "Complete!!", 
-            `Product: ${productData.name}\n${detectedDate}`,
+            "Saved!!", 
+            `${newItem.name}\n${detectedDate}`,
             [
-              { text: "Save & Restart", onPress: resetScan }
+              { text: "Back to Home", 
+                onPress: () => {
+                  resetScan();
+                  navigation.navigate('Home', { refresh: true });
+                }
+              },
+              { text: "Scan Another", onPress: resetScan }
             ]
           );
         } else {
@@ -119,7 +141,6 @@ export default function ScanScreen({ navigation }) {
             </TouchableOpacity>
           )}
         </View>
-
       </View>
     </View>
   );
