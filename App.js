@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 
 import HomeScreen from './src/screens/HomeScreen';
 import ScanScreen from './src/screens/ScanScreen';
+import ManualScreen from './src/screens/ManualScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -23,6 +24,12 @@ export default function App() {
           name="Scan" 
           component={ScanScreen} 
           options={{ title: 'Scan Item' }} 
+        />
+
+        <Stack.Screen 
+          name="Manual" 
+          component={ManualScreen} 
+          options={{ title: 'Add Item Manually' }} 
         />
 
       </Stack.Navigator>

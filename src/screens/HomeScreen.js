@@ -93,6 +93,10 @@ export default function HomeScreen({ navigation }) {
         <TouchableOpacity style={styles.scanButton} onPress={() => navigation.navigate('Scan')}>
           <Text style={styles.scanButtonText}>+ Scan New Item</Text>
         </TouchableOpacity>
+
+        <TouchableOpacity style={styles.manualButton} onPress={() => navigation.navigate('Manual')}>
+          <Text style={styles.manualButtonText}>Enter Manually</Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -141,5 +145,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     shadowColor: '#007AFF', shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }
   },
-  scanButtonText: { color: 'white', fontSize: 18, fontWeight: 'bold' }
+  scanButtonText: { color: 'white', fontSize: 18, fontWeight: 'bold' },
+  manualButton: { 
+    marginTop: 10,
+    padding: 15, 
+    alignItems: 'center',
+  },
+  manualButtonText: { color: '#007AFF', fontSize: 16, fontWeight: '600' }
 });
