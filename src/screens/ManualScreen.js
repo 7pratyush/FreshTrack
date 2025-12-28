@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View, Text, TextInput, Button, StyleSheet, TouchableOpacity, Alert, Platform } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { saveItemToPantry } from '../utils/storage';
+import { scheduleExpiryNotifications } from '../utils/notificationHelper';
 
 export default function ManualScreen({ navigation }) {
   const [name, setName] = useState('');
@@ -36,6 +37,8 @@ export default function ManualScreen({ navigation }) {
     const success = await saveItemToPantry(newItem);
     
     if (success) {
+      await scheduleExpiryNotifications(name, date.toISOString());
+      
       Alert.alert("Saved!", `${name} added to pantry.`, [
         { text: "OK", onPress: () => navigation.navigate('Home', { refresh: true }) }
       ]);

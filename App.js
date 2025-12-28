@@ -6,10 +6,15 @@ import { StatusBar } from 'expo-status-bar';
 import HomeScreen from './src/screens/HomeScreen';
 import ScanScreen from './src/screens/ScanScreen';
 import ManualScreen from './src/screens/ManualScreen';
+import { registerForPushNotificationsAsync } from './src/utils/notificationHelper';
 
 const Stack = createNativeStackNavigator();
 
 export default function App() {
+  React.useEffect(() => {
+    registerForPushNotificationsAsync();
+  }, []);
+  
   return (
     <NavigationContainer>
       <Stack.Navigator initialRouteName="Home">

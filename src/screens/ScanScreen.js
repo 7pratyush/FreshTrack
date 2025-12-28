@@ -1,10 +1,11 @@
-import React, { useState, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { View, Text, StyleSheet, Button, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { analyzeImage } from '../services/azureVision';
 import { findDateInText } from '../utils/dateFinder';
 import { getProductFromBarcode } from '../services/productService';
 import { saveItemToPantry } from '../utils/storage';
+import { scheduleExpiryNotifications } from '../utils/notificationHelper';
 
 export default function ScanScreen({ navigation }) {
   const [permission, requestPermission] = useCameraPermissions();
@@ -35,7 +36,7 @@ export default function ScanScreen({ navigation }) {
       //Identify product from barcode
       const info = await getProductFromBarcode(data);  
 
-      setProductData({ name: info.name, barcode: data });
+      setProductData({ name: info.name, barcode: data, image: info.image || null });
       Alert.alert("Product Found", `${info.name}\nNow scan the expiry date.`);
       
       setLoading(false);
@@ -70,6 +71,8 @@ export default function ScanScreen({ navigation }) {
           };
           //Save to storage
           await saveItemToPantry(newItem);
+
+          await scheduleExpiryNotifications(newItem.name, newItem.expiryDate);
 
           Alert.alert(
             "Saved!!", 
