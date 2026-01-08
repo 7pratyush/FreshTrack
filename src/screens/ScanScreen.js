@@ -6,6 +6,7 @@ import { findDateInText } from '../utils/dateFinder';
 import { getProductFromBarcode } from '../services/productService';
 import { saveItemToPantry } from '../utils/storage';
 import { scheduleExpiryNotifications } from '../utils/notificationHelper';
+import { speakText } from '../services/azureSpeech';
 
 export default function ScanScreen({ navigation }) {
   const [permission, requestPermission] = useCameraPermissions();
@@ -74,6 +75,29 @@ export default function ScanScreen({ navigation }) {
 
           await scheduleExpiryNotifications(newItem.name, newItem.expiryDate);
 
+          let dateObj = new Date(detectedDate);
+
+          if (detectedDate.includes('/')) {
+            const parts = detectedDate.split('/');
+            if (parts.length === 3 && parseInt(parts[0]) > 12) {
+              dateObj = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
+            }
+          }
+
+          let speechDate;
+
+          if (!isNaN(dateObj.getTime())) {
+            speechDate = dateObj.toLocaleDateString('en-US', { 
+              month: 'long', 
+              day: 'numeric',
+              year: 'numeric'
+            });
+          } else {
+            speechDate = detectedDate; 
+          }
+
+          speakText(`${newItem.name} saved. Expires ${speechDate}`);
+
           Alert.alert(
             "Saved!!", 
             `${newItem.name}\n${detectedDate}`,
@@ -88,11 +112,13 @@ export default function ScanScreen({ navigation }) {
             ]
           );
         } else {
+          speakText("No date found. Please scan again.");
           Alert.alert("No Date Found", "Please try again.");
         }
 
       } catch (error) {
         console.error("Camera/Azure error:", error);
+        speakText("An error occurred.");
         Alert.alert("Error", error.message || "An error occurred while processing the image.");
       
       } finally {
