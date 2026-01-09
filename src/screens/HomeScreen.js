@@ -1,8 +1,22 @@
-import React, { useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { View, Text, Button, StyleSheet, FlatList, TouchableOpacity, Image, Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { getPantryItems, saveItemToPantry } from '../utils/storage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const ProductAvatar = ({ imageUri, name, style }) => {
+  if (imageUri) {
+    return <Image source={{ uri: imageUri }} style={style} />;
+  }
+
+  return (
+    <View style={[style, styles.avatarFallback]}>
+      <Text style={styles.avatarText}>
+        {name ? name.charAt(0).toUpperCase() : "?"}
+      </Text>
+    </View>
+  );
+};
 
 export default function HomeScreen({ navigation }) {
   const [items, setItems] = useState([]);
@@ -42,9 +56,9 @@ export default function HomeScreen({ navigation }) {
   const renderItem = ({ item }) => (
     <View style={styles.card}>
       {/* 1. PRODUCT IMAGE (If available) */}
-      {/* Generic food icon if there is no image */}
-      <Image 
-        source={item.image ? { uri: item.image } : { uri: 'https://img.icons8.com/color/96/chocolate-bar.png' }} 
+      <ProductAvatar 
+        imageUri={item.image} 
+        name={item.name} 
         style={styles.productImage} 
       />
 
@@ -56,10 +70,19 @@ export default function HomeScreen({ navigation }) {
         </Text>
       </View>
 
-      {/* 3. DELETE BUTTON */}
-      <TouchableOpacity onPress={() => deleteItem(item.id)} style={styles.deleteBtn}>
-        <Text style={styles.deleteText}>🗑️</Text>
-      </TouchableOpacity>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        {/* 3. EDIT BUTTON */}
+        <TouchableOpacity onPress={() => navigation.navigate('EditItem', { item })} style={styles.editBtn}>
+          <Text style={styles.editText}>✏️</Text>
+        </TouchableOpacity>
+
+        {/* 4. DELETE BUTTON */}
+        <TouchableOpacity onPress={() => deleteItem(item.id)} style={styles.deleteBtn}>
+          <Text style={styles.deleteText}>🗑️</Text>
+        </TouchableOpacity>
+      </View>
+
+      
     </View>
   );
 
@@ -122,12 +145,31 @@ const styles = StyleSheet.create({
     shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2
   },
   
-  productImage: { width: 50, height: 50, borderRadius: 10, marginRight: 15, backgroundColor: '#eee' },
-  
+  productImage: { 
+    width: 50, 
+    height: 50, 
+    borderRadius: 12,
+    marginRight: 15, 
+  },
+
+  avatarFallback: {
+    backgroundColor: '#E9ECEF', 
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatarText: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#495057',
+  },
+
   infoContainer: { flex: 1 },
   itemName: { fontSize: 17, fontWeight: '600', color: '#1C1C1E', marginBottom: 4 },
   expiryLabel: { fontSize: 14, color: '#8E8E93' },
   expiryDate: { color: '#FF3B30', fontWeight: 'bold' },
+
+  editBtn: { padding: 10, backgroundColor: '#E0E7FF', borderRadius: 20 },
+  editText: { fontSize: 18 },
   
   deleteBtn: { padding: 10, backgroundColor: '#F2F2F7', borderRadius: 20 },
   deleteText: { fontSize: 18 },
@@ -143,7 +185,10 @@ const styles = StyleSheet.create({
     padding: 18, 
     borderRadius: 14, 
     alignItems: 'center',
-    shadowColor: '#007AFF', shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }
+    shadowColor: '#007AFF', 
+    shadowOpacity: 0.3, 
+    shadowRadius: 10, 
+    shadowOffset: { width: 0, height: 5 }
   },
   scanButtonText: { color: 'white', fontSize: 18, fontWeight: 'bold' },
   manualButton: { 

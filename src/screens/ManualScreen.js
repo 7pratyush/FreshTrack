@@ -26,10 +26,9 @@ export default function ManualScreen({ navigation }) {
     const newItem = {
       id: Date.now().toString(),
       name: name,
-      // Use a fake barcode for manual items so they don't crash the logic
+      // Using a fake barcode for manual items so they don't crash the logic
       barcode: "MANUAL-" + Date.now().toString(),
-      // Use a generic manual icon
-      image: "https://img.icons8.com/color/96/cookie.png",
+      image: null,
       expiryDate: formatDate(date), // Format: DD/MM/YYYY
       scannedAt: new Date().toISOString(),
     };
