@@ -6,7 +6,7 @@ import QuantitySelector from '../components/QuantitySelector';
 import { scheduleExpiryNotifications, cancelItemNotifications } from '../utils/notificationHelper';
 import ExpiryDatePicker from '../components/ExpiryDatePicker';
 import { formatDate, parseDate } from '../utils/dateHelper';
-import { parse } from 'date-fns';
+import { colors } from '../utils/colors';
 
 export default function EditItemScreen({ route, navigation }) {
   const { item } = route.params;
@@ -135,7 +135,8 @@ const styles = StyleSheet.create({
     fontWeight: 'bold', 
     marginBottom: 20, 
     textAlign: 'center', 
-    marginTop: 40 
+    marginTop: 40,
+    color: colors.textHighlight
   },
   
   imageContainer: { 
@@ -151,16 +152,16 @@ const styles = StyleSheet.create({
     justifyContent:'center', 
     alignItems:'center' 
   },
-  placeholder: { backgroundColor: '#E0E7FF' },
+  placeholder: { backgroundColor: colors.secondary },
   
   changeImgBtn: { 
-    backgroundColor: '#E0E7FF', 
+    backgroundColor: colors.secondary, 
     paddingVertical: 8, 
     paddingHorizontal: 16, 
     borderRadius: 20 
   },
   btnText: { 
-    color: '#4F46E5', 
+    color: colors.primary, 
     fontWeight: '600' 
   },
 
@@ -169,12 +170,12 @@ const styles = StyleSheet.create({
     fontSize: 16, 
     fontWeight: '600', 
     marginBottom: 5, 
-    color: '#333' 
+    color: colors.textMain 
   },
   input: { 
-    backgroundColor: '#F9FAFB', 
+    backgroundColor: colors.inputBg, 
     borderWidth: 1, 
-    borderColor: '#E5E7EB', 
+    borderColor: colors.border, 
     borderRadius: 10, 
     padding: 15, 
     fontSize: 16, 
@@ -182,7 +183,7 @@ const styles = StyleSheet.create({
   },
 
   saveBtn: { 
-    backgroundColor: '#4F46E5', 
+    backgroundColor: colors.primary, 
     padding: 18, 
     borderRadius: 12, 
     alignItems: 'center', 
@@ -196,7 +197,8 @@ const styles = StyleSheet.create({
   
   cancelBtn: { 
     padding: 15, 
-    alignItems: 'center' 
+    alignItems: 'center',
+    marginBottom: 30 
   },
   cancelBtnText: { 
     color: '#6B7280', 

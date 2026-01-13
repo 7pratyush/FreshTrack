@@ -1,4 +1,5 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { colors } from '../utils/colors';
 
 export default function QuantitySelector({ quantity, onQuantityChange, min = 1 }) {
   const increase = () => {
@@ -40,7 +41,7 @@ const styles = StyleSheet.create({
     fontSize: 16, 
     fontWeight: '600', 
     marginBottom: 10, 
-    color: '#333' 
+    color: colors.textMain 
 },
   
   controls: { 
@@ -52,14 +53,14 @@ const styles = StyleSheet.create({
   btn: { 
     width: 44, 
     height: 44, 
-    backgroundColor: '#E0E7FF', 
+    backgroundColor: colors.secondary, 
     borderRadius: 22, 
     justifyContent: 'center', 
     alignItems: 'center' 
   },
   btnText: { 
     fontSize: 24, 
-    color: '#4F46E5', 
+    color: colors.primary, 
     fontWeight: 'bold', 
     lineHeight: 28 
 },

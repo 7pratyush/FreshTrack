@@ -32,7 +32,7 @@ export const speakText = async (text) => {
         'Ocp-Apim-Subscription-Key': AZURE_SPEECH_KEY,
         'Content-Type': 'application/ssml+xml',
         'X-Microsoft-OutputFormat': 'audio-16khz-128kbitrate-mono-mp3',
-        'User-Agent': 'FreshTrackAI'
+        'User-Agent': 'FreshTrack'
       },
       body: ssml,
     });

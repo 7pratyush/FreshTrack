@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { View, Text, TextInput, Button, StyleSheet, Alert } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { saveItemToPantry } from '../utils/storage';
 import QuantitySelector from '../components/QuantitySelector';
 import { scheduleExpiryNotifications } from '../utils/notificationHelper';
 import ExpiryDatePicker from '../components/ExpiryDatePicker';
 import { formatDate } from '../utils/dateHelper';
+import { colors } from '../utils/colors';
 
 export default function ManualScreen({ navigation }) {
   const [name, setName] = useState('');
@@ -75,7 +76,9 @@ export default function ManualScreen({ navigation }) {
 
       <View style={styles.spacer} />
 
-      <Button title="Save Item" onPress={handleSave} />
+      <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
+        <Text style={styles.saveBtnText}>Save Item</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -92,17 +95,30 @@ const styles = StyleSheet.create({
     fontWeight: 'bold', 
     marginTop: 20, 
     marginBottom: 5,
-    color: '#333' 
+    color: colors.textHighlight 
   },
 
   input: { 
     borderWidth: 1, 
-    borderColor: '#ddd', 
+    borderColor: colors.border, 
     padding: 15, 
     borderRadius: 10, 
     fontSize: 16, 
-    backgroundColor: '#f9f9f9' 
+    backgroundColor: colors.inputBg 
   },
   
-  spacer: { marginTop: 30 }
+  spacer: { marginTop: 30 },
+
+  saveBtn: { 
+    backgroundColor: colors.primary, 
+    padding: 18, 
+    borderRadius: 12, 
+    alignItems: 'center', 
+    marginBottom: 10 
+  },
+  saveBtnText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: 'bold',
+  }
 });

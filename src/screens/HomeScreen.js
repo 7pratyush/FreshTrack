@@ -4,6 +4,8 @@ import { useFocusEffect } from '@react-navigation/native';
 import { getPantryItems } from '../utils/storage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { cancelItemNotifications } from '../utils/notificationHelper';
+import { colors } from '../utils/colors';
+import { Ionicons } from '@expo/vector-icons';
 
 const ProductAvatar = ({ imageUri, name, style }) => {
   if (imageUri) {
@@ -88,12 +90,12 @@ export default function HomeScreen({ navigation }) {
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         {/* 3. EDIT BUTTON */}
         <TouchableOpacity onPress={() => navigation.navigate('EditItem', { item })} style={styles.editBtn}>
-          <Text style={styles.editText}>✏️</Text>
+          <Ionicons name="brush" size={24} color={colors.textHighlight} />
         </TouchableOpacity>
 
         {/* 4. DELETE BUTTON */}
         <TouchableOpacity onPress={() => deleteItem(item.id)} style={styles.deleteBtn}>
-          <Text style={styles.deleteText}>🗑️</Text>
+          <Ionicons name="trash" size={24} color='#fff' />
         </TouchableOpacity>
       </View>
     </View>
@@ -146,7 +148,7 @@ const styles = StyleSheet.create({
   },
 
   quantityBadge: {
-    backgroundColor: '#E0E7FF',
+    backgroundColor: colors.secondary,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
@@ -154,14 +156,14 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   quantityText: {
-    color: '#4F46E5',
+    color: colors.primary,
     fontWeight: 'bold',
     fontSize: 12,
   },
 
   container: { 
     flex: 1, 
-    backgroundColor: '#F2F2F7' 
+    backgroundColor: colors.screenBackground
   },
 
   header: { 
@@ -176,19 +178,19 @@ const styles = StyleSheet.create({
   title: { 
     fontSize: 32, 
     fontWeight: '800', 
-    color: '#000' 
+    color: colors.textHighlight 
   },
 
   subtitle: { 
     fontSize: 16, 
-    color: '#8E8E93', 
+    color: colors.textMain, 
     marginTop: 5 
   },
   
   list: { padding: 15 },
 
   card: { 
-    backgroundColor: '#fff', 
+    backgroundColor: colors.cardBackground, 
     padding: 15, 
     borderRadius: 16, 
     marginBottom: 12,
@@ -198,7 +200,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05, 
     shadowRadius: 10, 
     shadowOffset: { width: 0, height: 4 }, 
-    elevation: 2
+    elevation: 3
   },
   
   productImage: { 
@@ -209,14 +211,14 @@ const styles = StyleSheet.create({
   },
 
   avatarFallback: {
-    backgroundColor: '#E9ECEF', 
+    backgroundColor: colors.secondary, 
     justifyContent: 'center',
     alignItems: 'center',
   },
   avatarText: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#495057',
+    color: colors.textHighlight,
   },
 
   infoContainer: { flex: 1 },
@@ -224,7 +226,7 @@ const styles = StyleSheet.create({
   itemName: { 
     fontSize: 17, 
     fontWeight: '600', 
-    color: '#1C1C1E', 
+    color: colors.textHighlight, 
     marginBottom: 4 
   },
 
@@ -233,13 +235,13 @@ const styles = StyleSheet.create({
     color: '#8E8E93' 
   },
   expiryDate: { 
-    color: '#FF3B30', 
+    color: colors.danger, 
     fontWeight: 'bold' 
   },
 
   editBtn: { 
     padding: 10, 
-    backgroundColor: '#E0E7FF', 
+    backgroundColor: colors.secondary, 
     borderRadius: 20, 
     marginEnd: 2 
   },
@@ -247,7 +249,9 @@ const styles = StyleSheet.create({
   
   deleteBtn: { 
     padding: 10, 
-    backgroundColor: '#F2F2F7', 
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.danger, 
     borderRadius: 20 
   },
   deleteText: { fontSize: 18 },
@@ -279,29 +283,35 @@ const styles = StyleSheet.create({
   },
   
   scanButton: { 
-    backgroundColor: '#007AFF', 
+    backgroundColor: colors.primary, 
     padding: 18, 
-    borderRadius: 14, 
+    borderRadius: 12, 
     alignItems: 'center',
-    shadowColor: '#007AFF', 
-    shadowOpacity: 0.3, 
-    shadowRadius: 10, 
-    shadowOffset: { width: 0, height: 5 }
+    shadowColor: '#000', 
+    shadowOpacity: 0.2, 
+    shadowRadius: 8, 
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6
   },
   scanButtonText: { 
-    color: 'white', 
+    color: '#fff', 
     fontSize: 18, 
     fontWeight: 'bold' 
   },
 
   manualButton: { 
-    marginTop: 10,
-    padding: 15, 
+    marginTop: 15,
+    paddingVertical: 15, 
+    paddingHorizontal: 20,
+    borderRadius: 12, 
+    borderWidth: 2,         
+    borderColor: colors.secondary, 
+    backgroundColor: 'transparent',
     alignItems: 'center',
   },
   manualButtonText: { 
-    color: '#007AFF', 
+    color: colors.primary, 
     fontSize: 16, 
-    fontWeight: '600' 
+    fontWeight: '700' 
   }
 });
