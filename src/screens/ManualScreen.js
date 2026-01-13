@@ -1,20 +1,15 @@
 import { useState } from 'react';
-import { View, Text, TextInput, Button, StyleSheet, TouchableOpacity, Alert, Platform } from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { View, Text, TextInput, Button, StyleSheet, Alert } from 'react-native';
 import { saveItemToPantry } from '../utils/storage';
+import QuantitySelector from '../components/QuantitySelector';
 import { scheduleExpiryNotifications } from '../utils/notificationHelper';
+import ExpiryDatePicker from '../components/ExpiryDatePicker';
+import { formatDate } from '../utils/dateHelper';
 
 export default function ManualScreen({ navigation }) {
   const [name, setName] = useState('');
   const [date, setDate] = useState(new Date());
-  const [showPicker, setShowPicker] = useState(false);
-
-  const formatDate = (rawDate) => {
-    const day = String(rawDate.getDate()).padStart(2, '0');
-    const month = String(rawDate.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
-    const year = rawDate.getFullYear();
-    return `${day}/${month}/${year}`;
-  };
+  const [quantity, setQuantity] = useState(1);
 
   const handleSave = async () => {
     if (!name.trim()) {
@@ -22,34 +17,37 @@ export default function ManualScreen({ navigation }) {
       return;
     }
 
-    // Create the item object
-    const newItem = {
-      id: Date.now().toString(),
-      name: name,
-      // Using a fake barcode for manual items so they don't crash the logic
-      barcode: "MANUAL-" + Date.now().toString(),
-      image: null,
-      expiryDate: formatDate(date), // Format: DD/MM/YYYY
-      scannedAt: new Date().toISOString(),
-    };
+    try {
+      const notifIds = await scheduleExpiryNotifications(name, date.toISOString());
 
-    const success = await saveItemToPantry(newItem);
-    
-    if (success) {
-      await scheduleExpiryNotifications(name, date.toISOString());
+      // Create the item object
+      const newItem = {
+        id: Date.now().toString(),
+        name: name,
+        // Using a fake barcode for manual items so they don't crash the logic
+        barcode: "MANUAL-" + Date.now().toString(),
+        image: null,
+        expiryDate: formatDate(date),
+        scannedAt: new Date().toISOString(),
+        notificationIds: notifIds || [],
+        quantity: quantity,
+      };
+
+      const success = await saveItemToPantry(newItem);
       
-      Alert.alert("Saved!", `${name} added to pantry.`, [
-        { text: "OK", onPress: () => navigation.navigate('Home', { refresh: true }) }
-      ]);
-    } else {
-      Alert.alert("Error", "Could not save item.");
+      if (success) {
+        await scheduleExpiryNotifications(name, date.toISOString());
+        
+        Alert.alert("Saved!", `${name} added to pantry.`, [
+          { text: "OK", onPress: () => navigation.navigate('Home', { refresh: true }) }
+        ]);
+      } else {
+        Alert.alert("Error", "Could not save item.");
+      }
+    } catch (error) {
+      console.error("Manual Save Error:", error);
+      Alert.alert("Error", "An unexpected error occurred.");
     }
-  };
-
-  const onChangeDate = (event, selectedDate) => {
-    const currentDate = selectedDate || date;
-    setShowPicker(Platform.OS === 'ios'); // Keep open on iOS, close on Android
-    setDate(currentDate);
   };
 
   return (
@@ -61,26 +59,19 @@ export default function ManualScreen({ navigation }) {
         value={name}
         onChangeText={setName}
       />
-
-      <Text style={styles.label}>Expiry Date</Text>
       
       {/* Date Picker Button (Android) or Inline Picker (iOS) */}
-      {Platform.OS === 'android' && (
-        <TouchableOpacity style={styles.dateButton} onPress={() => setShowPicker(true)}>
-          <Text style={styles.dateText}>{formatDate(date)}</Text>
-        </TouchableOpacity>
-      )}
+      <ExpiryDatePicker 
+        date={date} 
+        onDateChange={setDate} 
+      />
 
-      {(showPicker || Platform.OS === 'ios') && (
-        <DateTimePicker
-          testID="dateTimePicker"
-          value={date}
-          mode="date"
-          display="default"
-          onChange={onChangeDate}
-          minimumDate={new Date()} // Can't pick yesterday
-        />
-      )}
+      <View style={styles.spacer} />
+
+      <QuantitySelector 
+        quantity={quantity} 
+        onQuantityChange={setQuantity}
+      />
 
       <View style={styles.spacer} />
 
@@ -90,14 +81,28 @@ export default function ManualScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, backgroundColor: '#fff' },
-  label: { fontSize: 16, fontWeight: 'bold', marginTop: 20, marginBottom: 5 },
+  container: { 
+    flex: 1, 
+    padding: 20, 
+    backgroundColor: '#fff' 
+  },
+
+  label: { 
+    fontSize: 16, 
+    fontWeight: 'bold', 
+    marginTop: 20, 
+    marginBottom: 5,
+    color: '#333' 
+  },
+
   input: { 
-    borderWidth: 1, borderColor: '#ddd', padding: 15, borderRadius: 10, fontSize: 16, backgroundColor: '#f9f9f9' 
+    borderWidth: 1, 
+    borderColor: '#ddd', 
+    padding: 15, 
+    borderRadius: 10, 
+    fontSize: 16, 
+    backgroundColor: '#f9f9f9' 
   },
-  dateButton: {
-    padding: 15, backgroundColor: '#eee', borderRadius: 10, alignItems: 'center'
-  },
-  dateText: { fontSize: 18, fontWeight: '600' },
+  
   spacer: { marginTop: 30 }
 });

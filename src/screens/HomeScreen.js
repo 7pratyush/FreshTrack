@@ -1,8 +1,9 @@
 import { useState, useCallback } from 'react';
-import { View, Text, Button, StyleSheet, FlatList, TouchableOpacity, Image, Alert } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { getPantryItems, saveItemToPantry } from '../utils/storage';
+import { getPantryItems } from '../utils/storage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { cancelItemNotifications } from '../utils/notificationHelper';
 
 const ProductAvatar = ({ imageUri, name, style }) => {
   if (imageUri) {
@@ -43,6 +44,11 @@ export default function HomeScreen({ navigation }) {
           text: "Yes, Delete",
           style: "destructive",
           onPress: async () => {
+            const itemToDelete = items.find(i => i.id === id);
+            if (itemToDelete && itemToDelete.notificationIds) {
+              await cancelItemNotifications(itemToDelete.notificationIds);
+            }
+
             const newStats = items.filter(item => item.id !== id);
             setItems(newStats);
             await AsyncStorage.setItem('@freshtrack_inventory', JSON.stringify(newStats));
@@ -64,7 +70,16 @@ export default function HomeScreen({ navigation }) {
 
       {/* 2. TEXT INFO */}
       <View style={styles.infoContainer}>
-        <Text style={styles.itemName} numberOfLines={1}>{item.name}</Text>
+        <View style={styles.nameRow}>
+          <Text style={styles.itemName} numberOfLines={1}>{item.name.trim()}</Text>
+
+          {(item.quantity) && (
+            <View style={styles.quantityBadge}>
+              <Text style={styles.quantityText}>x{item.quantity}</Text>
+            </View>
+          )}
+        </View>
+
         <Text style={styles.expiryLabel}>
           Expires: <Text style={styles.expiryDate}>{item.expiryDate}</Text>
         </Text>
@@ -81,8 +96,6 @@ export default function HomeScreen({ navigation }) {
           <Text style={styles.deleteText}>🗑️</Text>
         </TouchableOpacity>
       </View>
-
-      
     </View>
   );
 
@@ -126,15 +139,54 @@ export default function HomeScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F2F2F7' },
-  header: { 
-    paddingTop: 60, paddingBottom: 20, paddingHorizontal: 20, 
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E5E5EA' 
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
   },
-  title: { fontSize: 32, fontWeight: '800', color: '#000' },
-  subtitle: { fontSize: 16, color: '#8E8E93', marginTop: 5 },
+
+  quantityBadge: {
+    backgroundColor: '#E0E7FF',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    marginLeft: 4,
+    marginBottom: 4,
+  },
+  quantityText: {
+    color: '#4F46E5',
+    fontWeight: 'bold',
+    fontSize: 12,
+  },
+
+  container: { 
+    flex: 1, 
+    backgroundColor: '#F2F2F7' 
+  },
+
+  header: { 
+    paddingTop: 20, 
+    paddingBottom: 20, 
+    paddingHorizontal: 20, 
+    backgroundColor: '#fff', 
+    borderBottomWidth: 1, 
+    borderBottomColor: '#E5E5EA' 
+  },
+
+  title: { 
+    fontSize: 32, 
+    fontWeight: '800', 
+    color: '#000' 
+  },
+
+  subtitle: { 
+    fontSize: 16, 
+    color: '#8E8E93', 
+    marginTop: 5 
+  },
   
   list: { padding: 15 },
+
   card: { 
     backgroundColor: '#fff', 
     padding: 15, 
@@ -142,7 +194,11 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2
+    shadowColor: '#000', 
+    shadowOpacity: 0.05, 
+    shadowRadius: 10, 
+    shadowOffset: { width: 0, height: 4 }, 
+    elevation: 2
   },
   
   productImage: { 
@@ -164,22 +220,64 @@ const styles = StyleSheet.create({
   },
 
   infoContainer: { flex: 1 },
-  itemName: { fontSize: 17, fontWeight: '600', color: '#1C1C1E', marginBottom: 4 },
-  expiryLabel: { fontSize: 14, color: '#8E8E93' },
-  expiryDate: { color: '#FF3B30', fontWeight: 'bold' },
 
-  editBtn: { padding: 10, backgroundColor: '#E0E7FF', borderRadius: 20 },
+  itemName: { 
+    fontSize: 17, 
+    fontWeight: '600', 
+    color: '#1C1C1E', 
+    marginBottom: 4 
+  },
+
+  expiryLabel: { 
+    fontSize: 14, 
+    color: '#8E8E93' 
+  },
+  expiryDate: { 
+    color: '#FF3B30', 
+    fontWeight: 'bold' 
+  },
+
+  editBtn: { 
+    padding: 10, 
+    backgroundColor: '#E0E7FF', 
+    borderRadius: 20, 
+    marginEnd: 2 
+  },
   editText: { fontSize: 18 },
   
-  deleteBtn: { padding: 10, backgroundColor: '#F2F2F7', borderRadius: 20 },
+  deleteBtn: { 
+    padding: 10, 
+    backgroundColor: '#F2F2F7', 
+    borderRadius: 20 
+  },
   deleteText: { fontSize: 18 },
 
-  emptyState: { flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: 50 },
-  emptyIcon: { fontSize: 60, marginBottom: 20 },
-  emptyText: { fontSize: 20, fontWeight: '600', color: '#1C1C1E' },
-  emptySubText: { fontSize: 16, color: '#8E8E93', marginTop: 5 },
+  emptyState: { 
+    flex: 1, 
+    justifyContent: 'center', 
+    alignItems: 'center', 
+    marginTop: 50 
+  },
+  emptyIcon: { 
+    fontSize: 60, 
+    marginBottom: 20 
+  },
+  emptyText: { 
+    fontSize: 20, 
+    fontWeight: '600', 
+    color: '#1C1C1E' 
+  },
+  emptySubText: { 
+    fontSize: 16, 
+    color: '#8E8E93', 
+    marginTop: 5 
+  },
   
-  footer: { padding: 20, backgroundColor: 'transparent' },
+  footer: { 
+    padding: 20, 
+    backgroundColor: 'transparent' 
+  },
+  
   scanButton: { 
     backgroundColor: '#007AFF', 
     padding: 18, 
@@ -190,11 +288,20 @@ const styles = StyleSheet.create({
     shadowRadius: 10, 
     shadowOffset: { width: 0, height: 5 }
   },
-  scanButtonText: { color: 'white', fontSize: 18, fontWeight: 'bold' },
+  scanButtonText: { 
+    color: 'white', 
+    fontSize: 18, 
+    fontWeight: 'bold' 
+  },
+
   manualButton: { 
     marginTop: 10,
     padding: 15, 
     alignItems: 'center',
   },
-  manualButtonText: { color: '#007AFF', fontSize: 16, fontWeight: '600' }
+  manualButtonText: { 
+    color: '#007AFF', 
+    fontSize: 16, 
+    fontWeight: '600' 
+  }
 });

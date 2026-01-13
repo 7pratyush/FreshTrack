@@ -45,8 +45,6 @@ export const findDateInText = (azureResult) => {
     });
   });
 
-  console.log("Extracted Text Lines:", allLines);
-
   const datePatterns = new RegExp(
   [
     // DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY, DD/MM/YY, etc.
@@ -106,11 +104,8 @@ export const findDateInText = (azureResult) => {
     }
   }
 
-  console.log("Found Dates:", foundDates);
-
   const explicitExpiry = foundDates.find(d => d.type === 'exp' && (isFuture(d.date) || isAfter(d.date, new Date())));
   if (explicitExpiry) {
-    console.log("Explicit Expiry Date Found:", format(explicitExpiry.date, 'dd/MM/yyyy'));
     return format(explicitExpiry.date, 'dd/MM/yyyy');
   }
   
@@ -126,12 +121,10 @@ export const findDateInText = (azureResult) => {
     const candidate = foundDates[0];
 
     if (isFuture(candidate.date)) {
-      console.log("Single future date found.");
       return format(candidate.date, 'dd/MM/yyyy');
     }
 
     if (!isFuture(candidate.date) && durationFound) {
-      console.log("Calculating expiry from manufacturing date and duration.");
       const calculatedExp = add(candidate.date, {
         years: durationFound.unit === 'years' ? durationFound.value : 0,
         months: durationFound.unit === 'months' ? durationFound.value : 0,

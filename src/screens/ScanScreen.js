@@ -33,7 +33,6 @@ export default function ScanScreen({ navigation }) {
     if (step === 'barcode' && !loading) {
       setLoading(true);
       //Simulate looking up product name.
-      console.log(`Barcode scanned: Type=${type}, Data=${data}`);
       //Identify product from barcode
       const info = await getProductFromBarcode(data);  
 
@@ -55,8 +54,6 @@ export default function ScanScreen({ navigation }) {
           skipProcessing: true,
         });
 
-        console.log("Analysing...");
-
         const azureResult = await analyzeImage(photo.uri);
         const detectedDate = findDateInText(azureResult);
 
@@ -70,10 +67,12 @@ export default function ScanScreen({ navigation }) {
             expiryDate: detectedDate,
             scannedAt: new Date().toISOString(),
           };
-          //Save to storage
-          await saveItemToPantry(newItem);
 
-          await scheduleExpiryNotifications(newItem.name, newItem.expiryDate);
+          const notifIds = await scheduleExpiryNotifications(newItem.name, newItem.expiryDate);
+
+          const finalItem = { ...newItem, notificationIds: notifIds };
+          //Save to storage
+          await saveItemToPantry(finalItem);
 
           let dateObj = new Date(detectedDate);
 
@@ -96,11 +95,11 @@ export default function ScanScreen({ navigation }) {
             speechDate = detectedDate; 
           }
 
-          speakText(`${newItem.name} saved. Expires ${speechDate}`);
+          speakText(`${finalItem.name} saved. Expires ${speechDate}`);
 
           Alert.alert(
             "Saved!!", 
-            `${newItem.name}\n${detectedDate}`,
+            `${finalItem.name}\n${detectedDate}`,
             [
               { text: "Back to Home", 
                 onPress: () => {
@@ -177,24 +176,39 @@ export default function ScanScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center' },
-  message: { textAlign: 'center', paddingBottom: 10 },
+  container: { 
+    flex: 1, 
+    justifyContent: 'center' 
+  },
+
+  message: { 
+    textAlign: 'center', 
+    paddingBottom: 10 
+  },
+
   overlay: {
     flex: 1,
     justifyContent: 'space-between',
     backgroundColor: 'transparent'
   },
+
   header: {
     backgroundColor: 'rgba(0,0,0,0.7)',
     padding: 20,
     alignItems: 'center',
     marginTop: 40,
   },
-  headerText: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
+  headerText: { 
+    color: '#fff', 
+    fontSize: 18, 
+    fontWeight: 'bold' 
+  },
+
   buttonContainer: {
     alignItems: 'center',
     marginBottom: 50,
   },
+
   captureButton: {
     backgroundColor: 'white',
     paddingVertical: 15,
@@ -202,12 +216,22 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     marginBottom: 10,
   },
+
   resetButton: {
     backgroundColor: 'rgba(255,0,0,0.7)',
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 20,
   },
-  text: { fontSize: 24, fontWeight: 'bold', color: 'black' },
-  smallText: { fontSize: 14, color: 'white' },
+
+  text: { 
+    fontSize: 24, 
+    fontWeight: 'bold', 
+    color: 'black' 
+  },
+
+  smallText: { 
+    fontSize: 14, 
+    color: 'white' 
+  },
 });

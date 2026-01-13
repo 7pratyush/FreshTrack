@@ -7,16 +7,22 @@ export const saveItemToPantry = async (newItem) => {
     const existingData = await AsyncStorage.getItem(STORAGE_KEY);
     let currentList = existingData ? JSON.parse(existingData) : [];
     
-    const index = currentList.findIndex(item => item.barcode === newItem.barcode);
+    const index = currentList.findIndex(item => 
+      item.name.toLowerCase() === newItem.name.toLowerCase().trim() && 
+      item.expiryDate === newItem.expiryDate
+    );
 
-    if (index !== -1) {
-      console.log("Duplicate found. Updating item.");
-      currentList.splice(index, 1); 
+    if (index >= 0) {
+      const currentQty = currentList[index].quantity || 1;
+      const addedQty = newItem.quantity || 1;
+
+      currentList[index].quantity = currentQty + addedQty;
+    } else {
+      newItem.quantity = newItem.quantity || 1;
+      currentList.push(newItem);
     }
-    
-    const updatedList = [newItem, ...currentList];
-    
-    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updatedList));
+
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(currentList));
     return true;
   } catch (error) {
     console.error("Save Error:", error);
@@ -27,7 +33,7 @@ export const saveItemToPantry = async (newItem) => {
 export const getPantryItems = async () => {
   try {
     const jsonValue = await AsyncStorage.getItem(STORAGE_KEY);
-    return jsonValue != null ? JSON.parse(jsonValue) : [];
+    return jsonValue ? JSON.parse(jsonValue) : [];
   } catch (error) {
     console.error("Load Error:", error);
     return [];

@@ -2,13 +2,20 @@ import { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, TouchableOpacity, Image, Alert, ScrollView } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
+import QuantitySelector from '../components/QuantitySelector';
+import { scheduleExpiryNotifications, cancelItemNotifications } from '../utils/notificationHelper';
+import ExpiryDatePicker from '../components/ExpiryDatePicker';
+import { formatDate, parseDate } from '../utils/dateHelper';
+import { parse } from 'date-fns';
 
 export default function EditItemScreen({ route, navigation }) {
   const { item } = route.params;
 
   const [name, setName] = useState(item.name);
-  const [expiryDate, setExpiryDate] = useState(item.expiryDate);
   const [image, setImage] = useState(item.image);
+  const [quantity, setQuantity] = useState(item.quantity || 1);
+
+  const [dateObject, setDateObject] = useState(() => parseDate(item.expiryDate));
 
   const pickImage = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
@@ -24,18 +31,33 @@ export default function EditItemScreen({ route, navigation }) {
   };
 
   const saveChanges = async () => {
-    if (!name || !expiryDate) {
-      Alert.alert("Error", "Name and Date are required!");
+    if (!name) {
+      Alert.alert("Error", "Name is required!");
       return;
     }
 
     try {
+      if (item.notificationIds) {
+        await cancelItemNotifications(item.notificationIds);
+      }
+
+      const newNotifIds = await scheduleExpiryNotifications(name, dateObject.toISOString());
+
+      const finalDateString = formatDate(dateObject);
+
       const existingData = await AsyncStorage.getItem('@freshtrack_inventory');
       let items = existingData ? JSON.parse(existingData) : [];
 
       const updatedItems = items.map((i) => {
         if (i.id === item.id) {
-          return { ...i, name: name, expiryDate: expiryDate, image: image };
+          return { 
+            ...i, 
+            name: name, 
+            expiryDate: finalDateString, 
+            image: image,
+            quantity: quantity,
+            notificationIds: newNotifIds
+          };
         }
         return i;
       });
@@ -79,12 +101,14 @@ export default function EditItemScreen({ route, navigation }) {
           placeholder="e.g. Milk"
         />
 
-        <Text style={styles.label}>Expiry Date (Text for now)</Text>
-        <TextInput
-          style={styles.input}
-          value={expiryDate}
-          onChangeText={setExpiryDate}
-          placeholder="e.g. May 14, 2026"
+        <ExpiryDatePicker 
+          date={dateObject} 
+          onDateChange={setDateObject}
+        />
+
+        <QuantitySelector 
+          quantity={quantity} 
+          onQuantityChange={setQuantity}
         />
         
         <TouchableOpacity style={styles.saveBtn} onPress={saveChanges}>
@@ -100,26 +124,82 @@ export default function EditItemScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff', padding: 20 },
-  headerTitle: { fontSize: 28, fontWeight: 'bold', marginBottom: 20, textAlign: 'center', marginTop: 40 },
-  
-  imageContainer: { alignItems: 'center', marginBottom: 30 },
-  previewImage: { width: 120, height: 120, borderRadius: 60, marginBottom: 10, backgroundColor: '#eee', justifyContent:'center', alignItems:'center' },
-  placeholder: { backgroundColor: '#E0E7FF' },
-  
-  changeImgBtn: { backgroundColor: '#E0E7FF', paddingVertical: 8, paddingHorizontal: 16, borderRadius: 20 },
-  btnText: { color: '#4F46E5', fontWeight: '600' },
-
-  form: { flex: 1 },
-  label: { fontSize: 16, fontWeight: '600', marginBottom: 5, color: '#333' },
-  input: { 
-    backgroundColor: '#F9FAFB', borderWidth: 1, borderColor: '#E5E7EB', 
-    borderRadius: 10, padding: 15, fontSize: 16, marginBottom: 20 
+  container: { 
+    flex: 1, 
+    backgroundColor: '#fff', 
+    padding: 20 
   },
 
-  saveBtn: { backgroundColor: '#4F46E5', padding: 18, borderRadius: 12, alignItems: 'center', marginBottom: 10 },
-  saveBtnText: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
+  headerTitle: { 
+    fontSize: 28, 
+    fontWeight: 'bold', 
+    marginBottom: 20, 
+    textAlign: 'center', 
+    marginTop: 40 
+  },
   
-  cancelBtn: { padding: 15, alignItems: 'center' },
-  cancelBtnText: { color: '#6B7280', fontSize: 16 }
+  imageContainer: { 
+    alignItems: 'center', 
+    marginBottom: 30 
+  },
+  previewImage: { 
+    width: 120, 
+    height: 120, 
+    borderRadius: 60, 
+    marginBottom: 10, 
+    backgroundColor: '#eee', 
+    justifyContent:'center', 
+    alignItems:'center' 
+  },
+  placeholder: { backgroundColor: '#E0E7FF' },
+  
+  changeImgBtn: { 
+    backgroundColor: '#E0E7FF', 
+    paddingVertical: 8, 
+    paddingHorizontal: 16, 
+    borderRadius: 20 
+  },
+  btnText: { 
+    color: '#4F46E5', 
+    fontWeight: '600' 
+  },
+
+  form: { flex: 1 },
+  label: { 
+    fontSize: 16, 
+    fontWeight: '600', 
+    marginBottom: 5, 
+    color: '#333' 
+  },
+  input: { 
+    backgroundColor: '#F9FAFB', 
+    borderWidth: 1, 
+    borderColor: '#E5E7EB', 
+    borderRadius: 10, 
+    padding: 15, 
+    fontSize: 16, 
+    marginBottom: 20 
+  },
+
+  saveBtn: { 
+    backgroundColor: '#4F46E5', 
+    padding: 18, 
+    borderRadius: 12, 
+    alignItems: 'center', 
+    marginBottom: 10 
+  },
+  saveBtnText: { 
+    color: '#fff', 
+    fontSize: 18, 
+    fontWeight: 'bold' 
+  },
+  
+  cancelBtn: { 
+    padding: 15, 
+    alignItems: 'center' 
+  },
+  cancelBtnText: { 
+    color: '#6B7280', 
+    fontSize: 16 
+  }
 });

@@ -10,7 +10,6 @@ export const getProductFromBarcode = async (barcode) => {
         found: true
       };
     } else {
-      console.log("Product not found in Open Food Facts.");
       return { name: "Unknown Product", found: false };
     }
   } catch (error) {
