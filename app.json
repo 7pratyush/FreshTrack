@@ -29,11 +29,13 @@
       "package": "com.pratyush.freshtrack",
       "versionCode": 1,
       "permissions": [
-        "CAMERA", 
-        "NOTIFICATIONS",
-        "POST_NOTIFICATIONS",
-        "READ_EXTERNAL_STORAGE",
-        "WRITE_EXTERNAL_STORAGE"
+        "android.permission.CAMERA",
+        "android.permission.NOTIFICATIONS",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {
@@ -63,7 +65,7 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "2c90d0f3-2795-4439-b5e8-f622c88f2b19"
+        "projectId": "84014890-2432-4d7b-a19f-1b21f6943e2d"
       }
     }
   }
