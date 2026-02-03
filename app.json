@@ -17,7 +17,8 @@
       "bundleIdentifier": "com.pratyush.freshtrack",
       "infoPlist": {
         "NSCameraUsageDescription": "FreshTrack needs camera access to scan food barcodes.",
-        "NSPhotoLibraryUsageDescription": "FreshTrack needs access to photos to upload food images."
+        "NSPhotoLibraryUsageDescription": "FreshTrack needs access to photos to upload food images.",
+        "NSMicrophoneUsageDescription": "FreshTrack needs microphone access for voice commands."
       }
     },
     "android": {

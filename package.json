@@ -6,7 +6,8 @@
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "eas-build-pre-install": "mkdir -p src/config && echo \"export const AZURE_KEY = '$SECRET_AZURE_KEY'; export const AZURE_ENDPOINT = '$SECRET_AZURE_ENDPOINT'; export const AZURE_REGION = '$SECRET_AZURE_REGION'; export const AZURE_SPEECH_KEY = '$SECRET_AZURE_SPEECH_KEY';\" > src/config/azureKeys.js"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -14,7 +15,7 @@
     "@react-navigation/native": "^7.1.25",
     "@react-navigation/native-stack": "^7.8.6",
     "date-fns": "^4.1.0",
-    "expo": "~54.0.31",
+    "expo": "54.0.33",
     "expo-av": "~16.0.8",
     "expo-camera": "~17.0.10",
     "expo-dev-client": "~6.0.20",

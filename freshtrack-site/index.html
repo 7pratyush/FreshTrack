@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Expiry Tracker App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7L8YNH8ZCN"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-7L8YNH8ZCN');
+  </script>
+
+  <style>
+    :root {
+      --primary: #10B981;
+      --secondary: #D1FAE5;
+      --highlight: #064E3B;
+      --text: #1F2937;
+      --danger: #EF4444;
+      --border: #E5E7EB;
+      --bg: #F3F4F6;
+      --card: #FFFFFF;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, var(--secondary), var(--bg));
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      max-width: 420px;
+      width: 100%;
+      padding: 32px 28px;
+      border-radius: 16px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+
+    .logo {
+      width: 72px;
+      height: 72px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 10px 0 8px;
+      color: var(--highlight);
+      font-size: 26px;
+    }
+
+    .tagline {
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(239,68,68,0.1);
+      color: var(--danger);
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .features {
+      text-align: left;
+      font-size: 14px;
+      margin: 20px 0;
+    }
+
+    .features li {
+      margin: 10px 0;
+    }
+
+    .download-btn {
+      display: inline-block;
+      background: #10B981; /* primary emerald */
+      color: white;
+      text-decoration: none;
+      padding: 14px 28px;
+      font-size: 17px;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 0 0 rgba(16, 185, 129, 0.6);
+      animation: pulse 2.5s infinite;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .download-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 12px 30px rgba(16, 185, 129, 0.35);
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+      }
+      70% {
+        box-shadow: 0 0 0 14px rgba(16, 185, 129, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+      }
+    }
+
+    .note {
+      font-size: 12px;
+      margin-top: 14px;
+      color: #6B7280;
+    }
+  </style>
+
+  <script>
+    function trackDownload() {
+      if (typeof gtag === "function") {
+        gtag("event", "apk_download", {
+          event_category: "App",
+          event_label: "FreshTrack v1.0",
+          value: 1
+        });
+      }
+    }
+  </script>
+</head>
+
+<body>
+  <div class="card">
+    <!-- Logo -->
+    <img src="/assets/icon.png" alt="Expiry Tracker Logo" class="logo" />
+
+    <h1>Expiry Tracker</h1>
+    <p class="tagline">
+      Track product expiry dates.<br />
+      Get alerts. Reduce losses.
+    </p>
+
+    <div class="badge">Never miss an expiry again</div>
+
+    <ul class="features">
+      <li>📦 Track expiry for home & store products</li>
+      <li>🔔 Smart alerts before products expire</li>
+      <li>🗣️ Text-to-speech expiry reminders</li>
+      <li>📊 Ideal for shop & store owners</li>
+    </ul>
+
+    <a
+      href="/downloads/FreshTrack.apk"
+      class="download-btn"
+      onclick="trackDownload()"
+      download
+    >
+      Download APK
+    </a>
+
+    <p class="note">
+      Android may warn about unknown apps — this is normal.
+    </p>
+  </div>
+</body>
+</html>
