@@ -6,12 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- GA4 -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7L8YNH8ZCN"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-XXXXXXX');
+    gtag('config', 'G-7L8YNH8ZCN');
   </script>
 
   <style>
@@ -161,11 +161,24 @@
       setLanguage(current === "en" ? "hi" : "en");
     }
 
+    function detectSource() {
+      const params = new URLSearchParams(window.location.search);
+      const srcParam = params.get("src");
+      if (srcParam) return srcParam;
+
+      const ref = document.referrer.toLowerCase();
+      if (ref.includes("youtube.com") || ref.includes("youtu.be")) return "youtube";
+      if (ref.includes("instagram.com")) return "instagram";
+      if (ref.includes("facebook.com")) return "facebook";
+
+      return "direct";
+    }
+
+
     function trackClickAndRedirect(e) {
       e.preventDefault();
 
-      const params = new URLSearchParams(window.location.search);
-      const source = params.get("src") || "direct";
+      const source = detectSource();
 
       gtag('event', 'download_click', {
         event_category: 'funnel',
@@ -192,7 +205,7 @@
 
     <ul class="features" id="features"></ul>
 
-    <a href="./thank-you.html" id="downloadBtn" class="download-btn" onclick="trackClickAndRedirect(event)">
+    <a href="#" id="downloadBtn" class="download-btn" onclick="trackClickAndRedirect(event)">
       Download APK
     </a>
 
