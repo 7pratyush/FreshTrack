@@ -5,12 +5,13 @@
   <title>Expiry Tracker App</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7L8YNH8ZCN"></script>
+  <!-- GA4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-7L8YNH8ZCN');
+    gtag('config', 'G-XXXXXXX');
   </script>
 
   <style>
@@ -19,15 +20,13 @@
       --secondary: #D1FAE5;
       --highlight: #064E3B;
       --text: #1F2937;
-      --danger: #EF4444;
-      --border: #E5E7EB;
       --bg: #F3F4F6;
       --card: #FFFFFF;
     }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: system-ui, sans-serif;
       background: linear-gradient(180deg, var(--secondary), var(--bg));
       color: var(--text);
       display: flex;
@@ -45,6 +44,17 @@
       border-radius: 16px;
       box-shadow: 0 15px 40px rgba(0,0,0,0.08);
       text-align: center;
+      position: relative;
+    }
+
+    .lang-switch {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--highlight);
+      font-weight: 600;
     }
 
     .logo {
@@ -54,26 +64,14 @@
     }
 
     h1 {
-      margin: 10px 0 8px;
       color: var(--highlight);
-      font-size: 26px;
+      margin-bottom: 8px;
     }
 
     .tagline {
       font-size: 15px;
-      line-height: 1.6;
       margin-bottom: 18px;
-    }
-
-    .badge {
-      display: inline-block;
-      background: rgba(239,68,68,0.1);
-      color: var(--danger);
-      font-size: 13px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      margin-bottom: 20px;
-      font-weight: 600;
+      line-height: 1.6;
     }
 
     .features {
@@ -88,34 +86,21 @@
 
     .download-btn {
       display: inline-block;
-      background: #10B981; /* primary emerald */
+      background: var(--primary);
       color: white;
       text-decoration: none;
       padding: 14px 28px;
       font-size: 17px;
       font-weight: bold;
       border-radius: 10px;
-      cursor: pointer;
-      box-shadow: 0 0 0 rgba(16, 185, 129, 0.6);
       animation: pulse 2.5s infinite;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .download-btn:hover {
-      transform: translateY(-2px) scale(1.03);
-      box-shadow: 0 12px 30px rgba(16, 185, 129, 0.35);
+      cursor: pointer;
     }
 
     @keyframes pulse {
-      0% {
-        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
-      }
-      70% {
-        box-shadow: 0 0 0 14px rgba(16, 185, 129, 0);
-      }
-      100% {
-        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
-      }
+      0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.6); }
+      70% { box-shadow: 0 0 0 14px rgba(16,185,129,0); }
+      100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
     }
 
     .note {
@@ -126,50 +111,92 @@
   </style>
 
   <script>
-    function trackDownload() {
-      if (typeof gtag === "function") {
-        gtag("event", "apk_download", {
-          event_category: "App",
-          event_label: "FreshTrack v1.0",
-          value: 1
-        });
+    const translations = {
+      en: {
+        title: "Expiry Tracker App",
+        tagline: "Track product expiry dates.<br>Get alerts. Reduce losses.",
+        features: [
+          "📦 Track home & store products",
+          "🔔 Expiry alerts before loss",
+          "🗣️ Speaks product & expiry date during scan",
+          "🏪 Perfect for shop owners"
+        ],
+        download: "Download APK",
+        note: "Android may warn about unknown apps — this is normal."
+      },
+      hi: {
+        title: "एक्सपायरी ट्रैकर ऐप",
+        tagline: "उत्पादों की एक्सपायरी ट्रैक करें।<br>अलर्ट पाएं। नुकसान कम करें।",
+        features: [
+          "📦 घर और दुकान के उत्पाद ट्रैक करें",
+          "🔔 एक्सपायरी से पहले अलर्ट",
+          "🗣️ स्कैन के समय उत्पाद और एक्सपायरी बोलता है",
+          "🏪 दुकानदारों के लिए बेहतरीन"
+        ],
+        download: "APK डाउनलोड करें",
+        note: "Android चेतावनी दिखा सकता है — यह सामान्य है।"
       }
+    };
+
+    function setLanguage(lang) {
+      localStorage.setItem("lang", lang);
+      const t = translations[lang];
+
+      document.getElementById("title").innerHTML = t.title;
+      document.getElementById("tagline").innerHTML = t.tagline;
+      document.getElementById("downloadBtn").innerHTML = t.download;
+      document.getElementById("note").innerHTML = t.note;
+
+      const list = document.getElementById("features");
+      list.innerHTML = "";
+      t.features.forEach(f => {
+        const li = document.createElement("li");
+        li.innerHTML = f;
+        list.appendChild(li);
+      });
     }
+
+    function toggleLang() {
+      const current = localStorage.getItem("lang") || "en";
+      setLanguage(current === "en" ? "hi" : "en");
+    }
+
+    function trackClickAndRedirect(e) {
+      e.preventDefault();
+
+      const params = new URLSearchParams(window.location.search);
+      const source = params.get("src") || "direct";
+
+      gtag('event', 'download_click', {
+        event_category: 'funnel',
+        event_label: source
+      });
+
+      window.location.href = `./thank-you.html?src=${source}`;
+    }
+
+    window.onload = () => {
+      setLanguage(localStorage.getItem("lang") || "en");
+    };
   </script>
 </head>
 
 <body>
   <div class="card">
-    <!-- Logo -->
-    <img src="/assets/icon.png" alt="Expiry Tracker Logo" class="logo" />
+    <div class="lang-switch" onclick="toggleLang()">EN / हिंदी</div>
 
-    <h1>Expiry Tracker</h1>
-    <p class="tagline">
-      Track product expiry dates.<br />
-      Get alerts. Reduce losses.
-    </p>
+    <img src="/assets/icon.png" class="logo" alt="App Logo" />
 
-    <div class="badge">Never miss an expiry again</div>
+    <h1 id="title"></h1>
+    <p class="tagline" id="tagline"></p>
 
-    <ul class="features">
-      <li>📦 Track expiry for home & store products</li>
-      <li>🔔 Smart alerts before products expire</li>
-      <li>🗣️ Text-to-speech expiry reminders</li>
-      <li>📊 Ideal for shop & store owners</li>
-    </ul>
+    <ul class="features" id="features"></ul>
 
-    <a
-      href="/downloads/FreshTrack.apk"
-      class="download-btn"
-      onclick="trackDownload()"
-      download
-    >
+    <a href="./thank-you.html" id="downloadBtn" class="download-btn" onclick="trackClickAndRedirect(event)">
       Download APK
     </a>
 
-    <p class="note">
-      Android may warn about unknown apps — this is normal.
-    </p>
+    <p class="note" id="note"></p>
   </div>
 </body>
 </html>
